@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Login from 'module "../views/Login.vue"';
+import Login from '../views/Login.vue';
 import MahasiswaDashboard from '../views/MahasiswaDashboard.vue';
 import AdminDashboard from '../views/AdminDashboard.vue';
 
