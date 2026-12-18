@@ -10,8 +10,8 @@ const fileFoto = ref(null);
 
 // Data contoh sementara untuk tampilan awal
 const daftarLaporan = ref([
-  { kode: 'TK-001', ruangan: 'Ruang Kelas 201', judul: 'AC Tidak Dingin', status: 'MENUNGGU' },
-  { kode: 'TK-002', ruangan: 'Lab Komputer 1', judul: 'Proyektor Buram', status: 'DIPROSES' }
+  { kode: 'TK-001', ruangan: 'Ruang Kelas c2.5', judul: 'AC Tidak Dingin', status: 'MENUNGGU' },
+  { kode: 'TK-002', ruangan: 'Lab Jaringan', judul: 'Proyektor Buram', status: 'DIPROSES' }
 ]);
 
 const handleFileChange = (event) => {
@@ -41,8 +41,9 @@ const kirimLaporan = () => {
                   <label class="form-label">Lokasi Ruangan</label>
                   <select v-model="ruanganId" class="form-select" required>
                     <option value="">-- Pilih Ruangan --</option>
-                    <option value="1">R-201 - Ruang Kelas 201</option>
-                    <option value="2">LAB-KOM1 - Lab Komputer 1</option>
+                    <option value="1">R-c2.5 - Ruang Kelas c2.5 </option>
+                    <option value="2">LAB-JARINGAN - Lab Jaringan</option>
+                    
                   </select>
                 </div>
                 <div class="mb-3">
