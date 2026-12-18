@@ -1,0 +1,12 @@
+{
+  "name": "campuscare-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "db_campuscare",
+      "database_id": "1e44ccea-434d-4090-a0ad-c54bae9ccff1"
+    }
+  ]
+}
