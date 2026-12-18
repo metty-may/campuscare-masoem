@@ -99,5 +99,73 @@ app.get('/api/foto/:key', async (c) => {
 
   return new Response(obj.body, { headers })
 })
+// 5. Tampil Daftar Tiket (Bisa filter per user_id untuk Mahasiswa, atau semua untuk Admin)
+app.get('/api/tiket', async (c) => {
+  const userId = c.req.query('user_id')
+  const status = c.req.query('status')
 
+  let query = `
+    SELECT t.*, u.nama_lengkap AS pelapor, u.nim_nip,
+           r.kode_ruangan, r.nama_ruangan, r.gedung,
+           k.nama_kategori
+    FROM tiket_pengaduan t
+    JOIN users u ON t.user_id = u.id
+    JOIN ruangan r ON t.ruangan_id = r.id
+    JOIN kategori_fasilitas k ON t.kategori_id = k.id
+  `
+  const conditions = []
+  const params = []
+
+  if (userId) {
+    conditions.push('t.user_id = ?')
+    params.push(userId)
+  }
+  if (status) {
+    conditions.push('t.status = ?')
+    params.push(status)
+  }
+
+  if (conditions.length > 0) {
+    query += ' WHERE ' + conditions.join(' AND ')
+  }
+
+  query += ' ORDER BY t.id DESC'
+
+  const stmt = c.env.DB.prepare(query)
+  const data = params.length > 0 ? await stmt.bind(...params).all() : await stmt.all()
+
+  return c.json({ tiket: data.results })
+})
+// 6. Update Status & Catatan Penanganan oleh Admin
+app.put('/api/tiket/:id', async (c) => {
+  const id = c.req.param('id')
+  const { status, catatan_admin } = await c.req.json()
+
+  await c.env.DB.prepare(
+    'UPDATE tiket_pengaduan SET status = ?, catatan_admin = ? WHERE id = ?'
+  )
+    .bind(status, catatan_admin || '', id)
+    .run()
+
+  return c.json({ message: 'Status pengaduan berhasil diperbarui' })
+})
+// 7. Rekap Laporan Pengaduan Bulanan
+app.get('/api/rekap', async (c) => {
+  const bulan = String(c.req.query('bulan') || '').padStart(2, '0')
+  const tahun = String(c.req.query('tahun') || '')
+
+  const data = await c.env.DB.prepare(
+    `SELECT t.*, u.nama_lengkap AS pelapor, r.kode_ruangan, r.nama_ruangan, k.nama_kategori
+     FROM tiket_pengaduan t
+     JOIN users u ON t.user_id = u.id
+     JOIN ruangan r ON t.ruangan_id = r.id
+     JOIN kategori_fasilitas k ON t.kategori_id = k.id
+     WHERE strftime('%m', t.created_at) = ? AND strftime('%Y', t.created_at) = ?
+     ORDER BY t.created_at ASC`
+  )
+    .bind(bulan, tahun)
+    .all()
+
+  return c.json({ rekap: data.results })
+})
 export default app
