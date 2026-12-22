@@ -54,15 +54,18 @@ app.post('/api/ruangan', async (c) => {
 app.post('/api/tiket', async (c) => {
   const formData = await c.req.formData()
   const file = formData.get('foto')
-  let fotoKey = null
+  let fotoUrl = null // Ubah nama variabel agar lebih jelas
 
   if (file && typeof file === 'object' && file.size > 0) {
-    fotoKey = `${Date.now()}-${file.name}`
-    await c.env.BUCKET.put(fotoKey, await file.arrayBuffer(), {
+    const namaFile = `${Date.now()}-${file.name}`
+    
+    await c.env.BUCKET.put(namaFile, await file.arrayBuffer(), {
       httpMetadata: { contentType: file.type }
     })
-  }
 
+    // DI SINI: Gabungkan Public URL R2 dengan nama file
+    fotoUrl = `${c.env.R2_PUBLIC_URL}/${namaFile}`
+  }
   const kodeTiket = `TKT-${Date.now()}`
 
   await c.env.DB.prepare(
@@ -77,7 +80,7 @@ app.post('/api/tiket', async (c) => {
       formData.get('kategori_id'),
       formData.get('judul_kerusakan'),
       formData.get('deskripsi'),
-      fotoKey
+      fotoUrl
     )
     .run()
 
