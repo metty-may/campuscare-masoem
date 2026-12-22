@@ -15,4 +15,9 @@
       "bucket_name": "campuscare-foto"
     }
   ]
+,
+"vars": {
+    "R2_PUBLIC_URL": "https://pub-4d952901d6664f128094dd2fa8df89d9.r2.dev"
+  }
 }
+
